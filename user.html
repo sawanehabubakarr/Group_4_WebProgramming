@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>FraudGuard — Dashboard</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Syne:wght@600;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --primary: #2563eb;
+  --primary-dark: #1d4ed8;
+  --primary-light: #eff6ff;
+  --sidebar-bg: #0f172a;
+  --sidebar-text: #94a3b8;
+  --sidebar-hover: #1e293b;
+  --sidebar-active-text: #f1f5f9;
+  --surface: #ffffff;
+  --bg: #f1f5f9;
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --border: #e2e8f0;
+  --radius: 14px;
+  --shadow: 0 1px 3px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.04);
+  --high: #ef4444; --high-bg: #fef2f2; --high-border: #fca5a5;
+  --med: #f59e0b;  --med-bg: #fffbeb;  --med-border: #fcd34d;
+  --safe: #10b981; --safe-bg: #f0fdf4; --safe-border: #6ee7b7;
+}
+[data-theme="dark"] {
+  --surface: #1e293b; --bg: #0f172a; --text: #f1f5f9;
+  --text-muted: #94a3b8; --border: #334155;
+  --primary-light: #1e3a8a40;
+  --high-bg: #450a0a; --med-bg: #451a03; --safe-bg: #052e16;
+  --high-border: #7f1d1d; --med-border: #78350f; --safe-border: #065f46;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); transition: background .3s, color .3s; }
+
+/* ── LAYOUT ── */
+.layout { display: flex; min-height: 100vh; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: 248px; min-height: 100vh; background: var(--sidebar-bg);
+  display: flex; flex-direction: column;
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  flex-shrink: 0;
+}
+.sidebar-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1.4rem 1.25rem 1.25rem;
+  border-bottom: 1px solid #1e293b;
+}
+.sidebar-brand { display: flex; align-items: center; gap: .65rem; }
+.brand-icon { width: 36px; height: 36px; border-radius: 10px; background: var(--primary); display: grid; place-items: center; box-shadow: 0 4px 10px rgba(37,99,235,.35); }
+.brand-icon i { color: #fff; font-size: 1rem; }
+.brand-name { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.05rem; color: #fff; }
+
+.sidebar-section {
+  font-size: .68rem; font-weight: 700; letter-spacing: .1em;
+  text-transform: uppercase; color: #475569;
+  padding: 1.25rem 1.25rem .4rem;
+}
+.sidebar-link {
+  display: flex; align-items: center; gap: .75rem;
+  padding: .6rem 1.25rem; color: var(--sidebar-text);
+  font-size: .875rem; font-weight: 500; cursor: pointer;
+  border-left: 3px solid transparent;
+  transition: background .15s, color .15s, border-color .15s;
+  text-decoration: none; user-select: none;
+}
+.sidebar-link i { font-size: .95rem; width: 1rem; flex-shrink: 0; }
+.sidebar-link:hover { background: var(--sidebar-hover); color: var(--sidebar-active-text); }
+.sidebar-link.active { background: var(--sidebar-hover); color: var(--sidebar-active-text); border-left-color: var(--primary); }
+
+.sidebar-footer {
+  margin-top: auto; padding: 1.25rem;
+  border-top: 1px solid #1e293b;
+}
+.user-pill { display: flex; align-items: center; gap: .75rem; }
+.user-avatar {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: var(--primary); display: grid; place-items: center;
+  font-size: .8rem; font-weight: 700; color: #fff; flex-shrink: 0;
+}
+.user-info { min-width: 0; }
+.user-name { font-size: .825rem; font-weight: 600; color: #f1f5f9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.user-role { font-size: .72rem; color: #64748b; }
+.btn-logout {
+  margin-left: auto; background: transparent; border: none;
+  color: #64748b; cursor: pointer; font-size: 1rem; flex-shrink: 0;
+  transition: color .15s;
+}
+.btn-logout:hover { color: #ef4444; }
+
+/* ── MAIN ── */
+.main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1rem 2rem; background: var(--surface);
+  border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10;
+}
+.topbar-left { display: flex; align-items: center; gap: .75rem; }
+.topbar-title { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; color: var(--text); }
+.topbar-right { display: flex; align-items: center; gap: .75rem; }
+.btn-icon {
+  width: 38px; height: 38px; border-radius: 10px; border: 1.5px solid var(--border);
+  background: var(--surface); cursor: pointer; display: grid; place-items: center;
+  color: var(--text-muted); font-size: .95rem; transition: all .2s; position: relative;
+}
+.btn-icon:hover { border-color: var(--primary); color: var(--primary); }
+.notif-dot {
+  position: absolute; top: 6px; right: 6px; width: 8px; height: 8px;
+  background: #ef4444; border-radius: 50%; border: 2px solid var(--surface);
+}
+
+/* ── CONTENT AREA ── */
+.content { flex: 1; padding: 2rem 2rem; animation: fadeUp .25s ease both; }
+.page-header { margin-bottom: 1.75rem; }
+.page-header h2 {
+  font-family: 'Syne', sans-serif; font-size: 1.55rem; font-weight: 800;
+  display: flex; align-items: center; gap: .7rem; color: var(--text);
+}
+.page-header h2 i { color: var(--primary); }
+.page-header p { color: var(--text-muted); font-size: .875rem; margin-top: .3rem; margin-left: 2.1rem; }
+
+/* ── SEARCH / FILTER BAR ── */
+.filter-bar { display: flex; gap: .75rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+.search-wrap { flex: 1; min-width: 200px; position: relative; }
+.search-wrap i { position: absolute; left: .9rem; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: .85rem; pointer-events: none; }
+.search-inp {
+  width: 100%; padding: .65rem .9rem .65rem 2.4rem;
+  border: 1.5px solid var(--border); border-radius: 10px;
+  background: var(--surface); color: var(--text);
+  font-size: .875rem; font-family: 'DM Sans', sans-serif;
+  outline: none; transition: border-color .2s;
+}
+.search-inp:focus { border-color: var(--primary); }
+.search-inp::placeholder { color: var(--text-muted); }
+.filter-select {
+  padding: .65rem 1rem; border: 1.5px solid var(--border); border-radius: 10px;
+  background: var(--surface); color: var(--text);
+  font-size: .875rem; font-family: 'DM Sans', sans-serif;
+  outline: none; cursor: pointer; transition: border-color .2s;
+}
+.filter-select:focus { border-color: var(--primary); }
+
+/* ── ALERT CARDS ── */
+.alert-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-left: 4px solid transparent; border-radius: var(--radius);
+  padding: 1.4rem 1.5rem; margin-bottom: .875rem;
+  box-shadow: var(--shadow); transition: box-shadow .2s, transform .2s;
+}
+.alert-card:hover { box-shadow: 0 6px 24px rgba(0,0,0,.08); transform: translateY(-1px); }
+.alert-card.high { border-left-color: var(--high); }
+.alert-card.medium { border-left-color: var(--med); }
+.alert-card.low { border-left-color: var(--safe); }
+.alert-row1 { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.alert-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: .95rem; color: var(--text); }
+.alert-sub { font-size: .82rem; color: var(--text-muted); margin-top: .2rem; }
+.risk-pill {
+  display: inline-flex; align-items: center; gap: .35rem;
+  padding: .3rem .85rem; border-radius: 999px;
+  font-size: .78rem; font-weight: 700; white-space: nowrap; flex-shrink: 0;
+  border: 1px solid;
+}
+.risk-high { background: var(--high-bg); color: var(--high); border-color: var(--high-border); }
+.risk-med  { background: var(--med-bg);  color: var(--med);  border-color: var(--med-border); }
+.risk-safe { background: var(--safe-bg); color: var(--safe); border-color: var(--safe-border); }
+.alert-meta { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem .75rem; margin: .9rem 0 .75rem; }
+.meta-item { display: flex; align-items: center; gap: .4rem; font-size: .82rem; color: var(--text-muted); }
+.meta-item i { font-size: .85rem; flex-shrink: 0; }
+.meta-item strong { color: var(--text); font-weight: 600; }
+.alert-footer { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--border); padding-top: .75rem; }
+.risk-score { font-size: .82rem; color: var(--text-muted); font-weight: 500; }
+.risk-score strong { color: var(--text); }
+.status-pill { font-size: .76rem; font-weight: 700; padding: .25rem .8rem; border-radius: 999px; }
+.s-fraud    { background: var(--high-bg); color: var(--high); }
+.s-dismissed{ background: var(--safe-bg); color: var(--safe); }
+.s-pending  { background: var(--primary-light); color: var(--primary); }
+
+/* ── EMPTY STATE ── */
+.empty-state { text-align: center; padding: 5rem 2rem; color: var(--text-muted); }
+.empty-state i { font-size: 3rem; margin-bottom: 1rem; color: var(--border); }
+.empty-state p { font-size: .9rem; }
+
+/* ── SUMMARY CARDS ── */
+.summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.75rem; }
+.summary-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 1.5rem;
+  box-shadow: var(--shadow);
+}
+.s-label { font-size: .78rem; color: var(--text-muted); font-weight: 500; margin-bottom: .5rem; }
+.s-value { font-family: 'Syne', sans-serif; font-size: 1.9rem; font-weight: 800; color: var(--text); }
+.s-value.danger { color: var(--high); }
+
+/* ── TX TABLE ── */
+.table-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow);
+}
+.tx-table { width: 100%; border-collapse: collapse; font-size: .875rem; }
+.tx-table thead th {
+  padding: .85rem 1.25rem; text-align: left;
+  font-size: .7rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .07em; color: var(--text-muted);
+  background: var(--bg); border-bottom: 1px solid var(--border);
+}
+.tx-table tbody td {
+  padding: .9rem 1.25rem; border-bottom: 1px solid var(--border);
+  color: var(--text); vertical-align: middle;
+}
+.tx-table tbody tr:last-child td { border-bottom: none; }
+.tx-table tbody tr:hover td { background: var(--bg); }
+.tx-type-cell { display: flex; align-items: center; gap: .65rem; }
+.tx-icon { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; font-size: .8rem; flex-shrink: 0; }
+.icon-send    { background: var(--high-bg); color: var(--high); }
+.icon-deposit { background: var(--primary-light); color: var(--primary); }
+.icon-withdraw{ background: var(--med-bg); color: var(--med); }
+.icon-receive { background: var(--safe-bg); color: var(--safe); }
+.tx-amount { font-weight: 700; color: var(--text); }
+.tx-phone { font-family: 'DM Sans', sans-serif; color: var(--text-muted); font-size: .83rem; }
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* ── MOBILE ── */
+@media (max-width: 768px) {
+  .sidebar { display: none; }
+  .summary-grid { grid-template-columns: 1fr; }
+  .alert-meta { grid-template-columns: 1fr; }
+  .content { padding: 1.25rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- ════════════════ SIDEBAR ════════════════ -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-brand">
+        <div class="brand-icon"><i class="bi bi-shield-fill-check"></i></div>
+        <span class="brand-name">FraudGuard</span>
+      </div>
+    </div>
+
+    <div class="sidebar-section">Menu</div>
+    <a class="sidebar-link" onclick="switchTab('dashboard')">
+      <i class="bi bi-grid-1x2-fill"></i> Dashboard
+    </a>
+    <a class="sidebar-link active" id="nav-alerts" onclick="switchTab('alerts')">
+      <i class="bi bi-bell-fill"></i> Alerts
+    </a>
+    <a class="sidebar-link" id="nav-transactions" onclick="switchTab('transactions')">
+      <i class="bi bi-arrow-left-right"></i> Transactions
+    </a>
+    <a class="sidebar-link" onclick="switchTab('settings')">
+      <i class="bi bi-gear-fill"></i> Settings
+    </a>
+
+    <div class="sidebar-footer">
+      <div class="user-pill">
+        <div class="user-avatar">JD</div>
+        <div class="user-info">
+          <div class="user-name">John Doe</div>
+          <div class="user-role">Standard User</div>
+        </div>
+        <button class="btn-logout" title="Sign out" onclick="window.location.href='index.html'">
+          <i class="bi bi-box-arrow-right"></i>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ════════════════ MAIN ════════════════ -->
+  <div class="main">
+    <!-- Topbar -->
+    <div class="topbar">
+      <div class="topbar-left">
+        <span class="topbar-title" id="topbar-title">Fraud Alerts</span>
+      </div>
+      <div class="topbar-right">
+        <button class="btn-icon" title="Notifications">
+          <i class="bi bi-bell"></i>
+          <span class="notif-dot"></span>
+        </button>
+        <button class="btn-icon" onclick="toggleTheme()" title="Toggle theme">
+          <i class="bi bi-moon-fill" id="theme-icon"></i>
+        </button>
+        <a href="admin.html" class="btn-icon" title="Admin Panel" style="text-decoration:none;">
+          <i class="bi bi-shield-lock-fill" style="color:var(--primary)"></i>
+        </a>
+      </div>
+    </div>
+
+    <!-- ══ TAB: ALERTS ══ -->
+    <div class="content" id="tab-alerts">
+      <div class="page-header">
+        <h2><i class="bi bi-bell"></i> Fraud Alerts</h2>
+        <p id="alerts-subtitle">Showing all alerts</p>
+      </div>
+      <div class="filter-bar">
+        <div class="search-wrap">
+          <i class="bi bi-search"></i>
+          <input class="search-inp" placeholder="Search alerts…" oninput="filterAlerts(this.value)"/>
+        </div>
+        <select class="filter-select" id="status-filter" onchange="applyAlertFilters()">
+          <option value="">All Status</option>
+          <option>Confirmed Fraud</option>
+          <option>Dismissed</option>
+          <option>Pending</option>
+        </select>
+        <select class="filter-select" id="risk-filter" onchange="applyAlertFilters()">
+          <option value="">All Risk</option>
+          <option>High Risk</option>
+          <option>Medium Risk</option>
+          <option>Low Risk</option>
+        </select>
+      </div>
+      <div id="alerts-list"></div>
+    </div>
+
+    <!-- ══ TAB: TRANSACTIONS ══ -->
+    <div class="content" id="tab-transactions" style="display:none;">
+      <div class="page-header">
+        <h2><i class="bi bi-credit-card-2-back"></i> Transaction History</h2>
+        <p>View and search your transaction records</p>
+      </div>
+      <div class="summary-grid">
+        <div class="summary-card"><div class="s-label">Total Transactions</div><div class="s-value">10</div></div>
+        <div class="summary-card"><div class="s-label">Total Volume</div><div class="s-value">Le.1,202,000</div></div>
+        <div class="summary-card"><div class="s-label">High Risk Flags</div><div class="s-value danger">3</div></div>
+      </div>
+      <div class="filter-bar">
+        <div class="search-wrap">
+          <i class="bi bi-search"></i>
+          <input class="search-inp" placeholder="Search by phone or description…" oninput="filterTx(this.value)"/>
+        </div>
+        <select class="filter-select" id="tx-type-filter" onchange="applyTxFilters()">
+          <option value="">All Types</option>
+          <option>Send</option>
+          <option>Deposit</option>
+          <option>Withdraw</option>
+          <option>Receive</option>
+        </select>
+        <select class="filter-select" id="tx-risk-filter" onchange="applyTxFilters()">
+          <option value="">All Risk</option>
+          <option>High Risk</option>
+          <option>Medium Risk</option>
+          <option>Safe</option>
+        </select>
+      </div>
+      <div class="table-card">
+        <table class="tx-table">
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>Amount</th>
+              <th>From / To</th>
+              <th>Date</th>
+              <th>Risk</th>
+            </tr>
+          </thead>
+          <tbody id="tx-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══ TAB: DASHBOARD (placeholder) ══ -->
+    <div class="content" id="tab-dashboard" style="display:none;">
+      <div class="page-header">
+        <h2><i class="bi bi-grid-1x2-fill"></i> Dashboard</h2>
+        <p>Overview of your account activity</p>
+      </div>
+      <div class="empty-state">
+        <i class="bi bi-bar-chart-line"></i>
+        <p>Dashboard charts coming soon.<br/>Head to <strong>Alerts</strong> or <strong>Transactions</strong> to review your activity.</p>
+      </div>
+    </div>
+
+    <!-- ══ TAB: SETTINGS (placeholder) ══ -->
+    <div class="content" id="tab-settings" style="display:none;">
+      <div class="page-header">
+        <h2><i class="bi bi-gear-fill"></i> Settings</h2>
+        <p>Manage your account preferences</p>
+      </div>
+      <div class="empty-state">
+        <i class="bi bi-sliders"></i>
+        <p>Settings panel coming soon.</p>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /layout -->
+
+<script>
+// ── DATA ──
+const alertsData = [
+  { id:1, title:'unusual_time', sub:'Late night transaction from new device', amount:'Le.180,000', time:'8 days ago', location:'6.5244,3.3792', device:'fp_suspicious', risk:'High Risk', score:85, status:'Confirmed Fraud' },
+  { id:2, title:'velocity_check', sub:'Multiple transactions in short time period', amount:'Le.45,000', time:'8 days ago', location:'6.6018,3.3515', device:'fp_def321', risk:'Medium Risk', score:55, status:'Dismissed' },
+  { id:3, title:'suspicious_pattern', sub:'Large transfer to new recipient from foreign IP', amount:'Le.500,000', time:'10 days ago', location:'12.9716,77.5946', device:'fp_unknown', risk:'High Risk', score:92, status:'Pending' },
+  { id:4, title:'new_device_login', sub:'Transaction from unregistered device', amount:'Le.22,000', time:'12 days ago', location:'8.4857,13.2317', device:'fp_mobile01', risk:'Medium Risk', score:60, status:'Dismissed' },
+  { id:5, title:'night_transfer', sub:'Large transfer during 12AM–5AM window', amount:'Le.350,000', time:'14 days ago', location:'8.4840,13.2310', device:'fp_web03', risk:'High Risk', score:78, status:'Pending' },
+  { id:6, title:'geo_anomaly', sub:'Transaction origin from outside Sierra Leone', amount:'Le.75,000', time:'15 days ago', location:'51.5074,-0.1278', device:'fp_vpn01', risk:'Medium Risk', score:65, status:'Confirmed Fraud' },
+];
+
+const txData = [
+  { type:'Send',    amount:'Le.3,500',   to:'+23280444444', date:'Feb 6, 2026 11:19', risk:'Safe' },
+  { type:'Send',    amount:'Le.180,000', to:'+23280999999', date:'Feb 6, 2026 06:19', risk:'High Risk' },
+  { type:'Send',    amount:'Le.45,000',  to:'+23280222222', date:'Feb 6, 2026 00:19', risk:'Medium Risk' },
+  { type:'Deposit', amount:'Le.120,000', to:'+23280123567', date:'Feb 5, 2026 12:19', risk:'Safe' },
+  { type:'Send',    amount:'Le.8,500',   to:'+23280333333', date:'Feb 4, 2026 12:19', risk:'Safe' },
+  { type:'Send',    amount:'Le.500,000', to:'+23280888888', date:'Feb 3, 2026 12:19', risk:'High Risk' },
+  { type:'Withdraw',amount:'Le.75,000',  to:'+23280123567', date:'Feb 2, 2026 12:19', risk:'Medium Risk' },
+  { type:'Receive', amount:'Le.15,000',  to:'+23280555555', date:'Feb 1, 2026 12:19', risk:'Safe' },
+  { type:'Send',    amount:'Le.200,000', to:'+23280111111', date:'Jan 31, 2026 09:00', risk:'High Risk' },
+  { type:'Deposit', amount:'Le.60,000',  to:'+23280123567', date:'Jan 30, 2026 15:30', risk:'Safe' },
+];
+
+// ── THEME ──
+function toggleTheme() {
+  const dark = document.body.toggleAttribute('data-theme');
+  document.getElementById('theme-icon').className = dark ? 'bi bi-sun-fill' : 'bi bi-moon-fill';
+}
+
+// ── TAB SWITCHER ──
+const tabs = ['alerts','transactions','dashboard','settings'];
+function switchTab(name) {
+  tabs.forEach(t => {
+    document.getElementById('tab-'+t).style.display = 'none';
+    const nav = document.getElementById('nav-'+t);
+    if (nav) nav.classList.remove('active');
+  });
+  const el = document.getElementById('tab-'+name);
+  if (el) { el.style.display = 'block'; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; }
+  const nav = document.getElementById('nav-'+name);
+  if (nav) nav.classList.add('active');
+  document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+  const activeLink = document.getElementById('nav-'+name);
+  if (activeLink) activeLink.classList.add('active');
+  const titles = { alerts:'Fraud Alerts', transactions:'Transaction History', dashboard:'Dashboard', settings:'Settings' };
+  document.getElementById('topbar-title').textContent = titles[name] || '';
+  if (name === 'alerts') renderAlerts(alertsData);
+  if (name === 'transactions') renderTx(txData);
+}
+
+// ── RENDER ALERTS ──
+function riskClass(r) { return r === 'High Risk' ? 'high' : r === 'Medium Risk' ? 'medium' : 'low'; }
+function riskPillClass(r) { return r === 'High Risk' ? 'risk-high' : r === 'Medium Risk' ? 'risk-med' : 'risk-safe'; }
+function riskIcon(r) { return r === 'High Risk' ? 'bi-exclamation-circle' : r === 'Medium Risk' ? 'bi-exclamation-triangle' : 'bi-shield-check'; }
+function statusClass(s) { return s === 'Confirmed Fraud' ? 's-fraud' : s === 'Dismissed' ? 's-dismissed' : 's-pending'; }
+
+function renderAlerts(data) {
+  const list = document.getElementById('alerts-list');
+  document.getElementById('alerts-subtitle').textContent =
+    data.length ? `Showing ${data.length} alert${data.length > 1 ? 's' : ''}` : 'No alerts found.';
+  if (!data.length) {
+    list.innerHTML = `<div class="empty-state"><i class="bi bi-bell-slash"></i><p>No alerts match your filters.</p></div>`;
+    return;
+  }
+  list.innerHTML = data.map(a => `
+    <div class="alert-card ${riskClass(a.risk)}">
+      <div class="alert-row1">
+        <div>
+          <div class="alert-title">${a.title}</div>
+          <div class="alert-sub">${a.sub}</div>
+        </div>
+        <span class="risk-pill ${riskPillClass(a.risk)}">
+          <i class="bi ${riskIcon(a.risk)}"></i> ${a.risk}
+        </span>
+      </div>
+      <div class="alert-meta">
+        <div class="meta-item"><i class="bi bi-currency-dollar"></i> Amount: <strong>${a.amount}</strong></div>
+        <div class="meta-item"><i class="bi bi-clock"></i> ${a.time}</div>
+        <div class="meta-item"><i class="bi bi-geo-alt"></i> ${a.location}</div>
+        <div class="meta-item"><i class="bi bi-phone"></i> ${a.device}</div>
+      </div>
+      <div class="alert-footer">
+        <span class="risk-score">Risk Score: <strong>${a.score}/100</strong></span>
+        <span class="status-pill ${statusClass(a.status)}">${a.status}</span>
+      </div>
+    </div>`).join('');
+}
+
+let alertQuery = '';
+function filterAlerts(q) { alertQuery = q.toLowerCase(); applyAlertFilters(); }
+function applyAlertFilters() {
+  const status = document.getElementById('status-filter').value;
+  const risk = document.getElementById('risk-filter').value;
+  const filtered = alertsData.filter(a => {
+    const matchQ = !alertQuery || a.title.toLowerCase().includes(alertQuery) || a.sub.toLowerCase().includes(alertQuery);
+    const matchS = !status || a.status === status;
+    const matchR = !risk || a.risk === risk;
+    return matchQ && matchS && matchR;
+  });
+  renderAlerts(filtered);
+}
+
+// ── RENDER TRANSACTIONS ──
+const txIconClass = { Send:'icon-send', Deposit:'icon-deposit', Withdraw:'icon-withdraw', Receive:'icon-receive' };
+const txIconName  = { Send:'bi-arrow-up-right', Deposit:'bi-download', Withdraw:'bi-dash-circle', Receive:'bi-arrow-down-left' };
+
+function renderTx(data) {
+  const tbody = document.getElementById('tx-tbody');
+  if (!data.length) {
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:3rem;color:var(--text-muted);">No transactions match your filters.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = data.map(t => `
+    <tr>
+      <td>
+        <div class="tx-type-cell">
+          <div class="tx-icon ${txIconClass[t.type] || 'icon-deposit'}">
+            <i class="bi ${txIconName[t.type] || 'bi-arrow-right'}"></i>
+          </div>
+          <span style="font-weight:500;">${t.type}</span>
+        </div>
+      </td>
+      <td class="tx-amount">${t.amount}</td>
+      <td class="tx-phone">${t.to}</td>
+      <td style="color:var(--text-muted);font-size:.83rem;">${t.date}</td>
+      <td><span class="risk-pill ${riskPillClass(t.risk === 'Safe' ? 'Low Risk' : t.risk)}">
+        <i class="bi ${riskIcon(t.risk === 'Safe' ? 'Low Risk' : t.risk)}"></i> ${t.risk}
+      </span></td>
+    </tr>`).join('');
+}
+
+let txQuery = '';
+function filterTx(q) { txQuery = q.toLowerCase(); applyTxFilters(); }
+function applyTxFilters() {
+  const type = document.getElementById('tx-type-filter').value;
+  const risk = document.getElementById('tx-risk-filter').value;
+  const filtered = txData.filter(t => {
+    const matchQ = !txQuery || t.to.includes(txQuery) || t.type.toLowerCase().includes(txQuery);
+    const matchT = !type || t.type === type;
+    const matchR = !risk || t.risk === risk;
+    return matchQ && matchT && matchR;
+  });
+  renderTx(filtered);
+}
+
+// ── INIT ──
+renderAlerts(alertsData);
+renderTx(txData);
+</script>
+</body>
+</html>

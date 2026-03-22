@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Admin Panel — Fraud Detection Rules</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Syne:wght@600;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --primary: #2563eb;
+  --primary-dark: #1d4ed8;
+  --primary-light: #eff6ff;
+  --sidebar-bg: #0f172a;
+  --sidebar-text: #94a3b8;
+  --sidebar-hover: #1e293b;
+  --surface: #ffffff;
+  --bg: #f1f5f9;
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --border: #e2e8f0;
+  --radius: 14px;
+  --shadow: 0 1px 3px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.04);
+  --high: #ef4444; --high-bg: #fef2f2; --high-border: #fca5a5;
+  --med: #f59e0b;  --med-bg: #fffbeb;
+  --safe: #10b981; --safe-bg: #f0fdf4;
+}
+[data-theme="dark"] {
+  --surface: #1e293b; --bg: #0f172a; --text: #f1f5f9;
+  --text-muted: #94a3b8; --border: #334155;
+  --primary-light: #1e3a8a40;
+  --high-bg: #450a0a; --med-bg: #451a03; --safe-bg: #052e16;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); transition: background .3s, color .3s; }
+
+/* ── LAYOUT ── */
+.layout { display: flex; min-height: 100vh; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: 248px; min-height: 100vh; background: var(--sidebar-bg);
+  display: flex; flex-direction: column;
+  position: sticky; top: 0; height: 100vh; overflow-y: auto; flex-shrink: 0;
+}
+.sidebar-header { padding: 1.4rem 1.25rem 1.25rem; border-bottom: 1px solid #1e293b; }
+.sidebar-brand { display: flex; align-items: center; gap: .65rem; }
+.brand-icon { width: 36px; height: 36px; border-radius: 10px; background: var(--primary); display: grid; place-items: center; box-shadow: 0 4px 10px rgba(37,99,235,.35); }
+.brand-icon i { color: #fff; font-size: 1rem; }
+.brand-name { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.05rem; color: #fff; }
+.admin-badge {
+  display: inline-block; margin-top: .4rem; margin-left: 3rem;
+  font-size: .62rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .08em; background: rgba(37,99,235,.25);
+  color: #93c5fd; padding: .15rem .5rem; border-radius: 4px;
+}
+.sidebar-section {
+  font-size: .68rem; font-weight: 700; letter-spacing: .1em;
+  text-transform: uppercase; color: #475569;
+  padding: 1.25rem 1.25rem .4rem;
+}
+.sidebar-link {
+  display: flex; align-items: center; gap: .75rem;
+  padding: .6rem 1.25rem; color: var(--sidebar-text);
+  font-size: .875rem; font-weight: 500; cursor: pointer;
+  border-left: 3px solid transparent;
+  transition: background .15s, color .15s, border-color .15s;
+  text-decoration: none; user-select: none;
+}
+.sidebar-link i { font-size: .95rem; width: 1rem; flex-shrink: 0; }
+.sidebar-link:hover { background: var(--sidebar-hover); color: #f1f5f9; }
+.sidebar-link.active { background: var(--sidebar-hover); color: #f1f5f9; border-left-color: var(--primary); }
+.sidebar-footer {
+  margin-top: auto; padding: 1.25rem;
+  border-top: 1px solid #1e293b;
+}
+.user-pill { display: flex; align-items: center; gap: .75rem; }
+.user-avatar { width: 34px; height: 34px; border-radius: 50%; background: #7c3aed; display: grid; place-items: center; font-size: .75rem; font-weight: 700; color: #fff; flex-shrink: 0; }
+.user-name { font-size: .825rem; font-weight: 600; color: #f1f5f9; }
+.user-role { font-size: .72rem; color: #64748b; }
+.btn-logout { margin-left: auto; background: transparent; border: none; color: #64748b; cursor: pointer; font-size: 1rem; flex-shrink: 0; transition: color .15s; }
+.btn-logout:hover { color: #ef4444; }
+
+/* ── MAIN ── */
+.main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1rem 2rem; background: var(--surface);
+  border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10;
+}
+.topbar-left { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; color: var(--text); }
+.topbar-right { display: flex; align-items: center; gap: .75rem; }
+.btn-icon {
+  width: 38px; height: 38px; border-radius: 10px; border: 1.5px solid var(--border);
+  background: var(--surface); cursor: pointer; display: grid; place-items: center;
+  color: var(--text-muted); font-size: .95rem; transition: all .2s; text-decoration: none;
+}
+.btn-icon:hover { border-color: var(--primary); color: var(--primary); }
+
+/* ── CONTENT ── */
+.content { flex: 1; padding: 2rem; animation: fadeUp .25s ease both; }
+.content-header {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  margin-bottom: 1.75rem; gap: 1rem; flex-wrap: wrap;
+}
+.page-title { font-family: 'Syne', sans-serif; font-size: 1.55rem; font-weight: 800; display: flex; align-items: center; gap: .7rem; color: var(--text); }
+.page-title i { color: var(--primary); }
+.page-sub { color: var(--text-muted); font-size: .875rem; margin-top: .3rem; margin-left: 2.1rem; }
+
+/* ── STATS ROW ── */
+.admin-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.75rem; }
+.stat-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 1.25rem 1.5rem;
+  box-shadow: var(--shadow); display: flex; align-items: center; gap: 1rem;
+}
+.stat-icon { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0; }
+.stat-icon.blue { background: var(--primary-light); color: var(--primary); font-size: 1.15rem; }
+.stat-icon.green { background: var(--safe-bg); color: var(--safe); font-size: 1.15rem; }
+.stat-icon.amber { background: var(--med-bg); color: var(--med); font-size: 1.15rem; }
+.stat-icon.red { background: var(--high-bg); color: var(--high); font-size: 1.15rem; }
+.stat-info .s-val { font-family: 'Syne', sans-serif; font-size: 1.4rem; font-weight: 800; color: var(--text); }
+.stat-info .s-lbl { font-size: .75rem; color: var(--text-muted); font-weight: 500; }
+
+/* ── FILTER BAR ── */
+.filter-bar { display: flex; gap: .75rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+.search-wrap { flex: 1; min-width: 200px; position: relative; }
+.search-wrap i { position: absolute; left: .9rem; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: .85rem; pointer-events: none; }
+.search-inp {
+  width: 100%; padding: .65rem .9rem .65rem 2.4rem;
+  border: 1.5px solid var(--border); border-radius: 10px;
+  background: var(--surface); color: var(--text);
+  font-size: .875rem; font-family: 'DM Sans', sans-serif;
+  outline: none; transition: border-color .2s;
+}
+.search-inp:focus { border-color: var(--primary); }
+.search-inp::placeholder { color: var(--text-muted); }
+.filter-select {
+  padding: .65rem 1rem; border: 1.5px solid var(--border); border-radius: 10px;
+  background: var(--surface); color: var(--text); font-size: .875rem;
+  font-family: 'DM Sans', sans-serif; outline: none; cursor: pointer;
+}
+.filter-select:focus { border-color: var(--primary); }
+
+/* ── BTN ADD ── */
+.btn-add-rule {
+  display: inline-flex; align-items: center; gap: .5rem;
+  padding: .65rem 1.3rem; background: var(--primary); color: #fff;
+  border: none; border-radius: 10px; font-weight: 700; font-size: .875rem;
+  cursor: pointer; font-family: 'DM Sans', sans-serif;
+  box-shadow: 0 4px 12px rgba(37,99,235,.3); transition: background .2s, transform .15s;
+}
+.btn-add-rule:hover { background: var(--primary-dark); transform: translateY(-1px); }
+
+/* ── RULES GRID ── */
+.rules-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.1rem; }
+.rule-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 1.5rem;
+  box-shadow: var(--shadow); transition: box-shadow .2s, transform .2s;
+  position: relative; overflow: hidden;
+}
+.rule-card::after {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--primary), #6366f1);
+  opacity: 0; transition: opacity .2s;
+}
+.rule-card:hover { box-shadow: 0 8px 28px rgba(0,0,0,.08); transform: translateY(-2px); }
+.rule-card:hover::after { opacity: 1; }
+.rule-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: .75rem; }
+.rule-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: .975rem; color: var(--text); }
+.rule-desc { font-size: .82rem; color: var(--text-muted); margin-top: .2rem; line-height: 1.5; }
+.rule-meta { display: flex; gap: 2.5rem; margin: 1rem 0 1rem; }
+.meta-field label { font-size: .67rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--text-muted); display: block; margin-bottom: .25rem; }
+.meta-field span { font-weight: 700; font-size: .9rem; color: var(--text); }
+.rule-card-footer { display: flex; align-items: center; gap: .6rem; border-top: 1px solid var(--border); padding-top: 1rem; }
+.btn-edit {
+  flex: 1; display: flex; align-items: center; justify-content: center; gap: .4rem;
+  padding: .5rem; border: 1.5px solid var(--border); border-radius: 8px;
+  background: transparent; color: var(--text-muted); font-size: .83rem; font-weight: 600;
+  cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all .15s;
+}
+.btn-edit:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+.btn-del {
+  width: 38px; height: 38px; display: grid; place-items: center;
+  border: 1.5px solid var(--border); border-radius: 8px;
+  background: transparent; color: var(--text-muted);
+  cursor: pointer; transition: all .15s;
+}
+.btn-del:hover { border-color: var(--high); color: var(--high); background: var(--high-bg); }
+
+/* ── TOGGLE SWITCH ── */
+.toggle { position: relative; width: 46px; height: 25px; flex-shrink: 0; }
+.toggle input { opacity: 0; width: 0; height: 0; position: absolute; }
+.toggle-slider { position: absolute; inset: 0; background: #cbd5e1; border-radius: 25px; cursor: pointer; transition: background .25s; }
+.toggle-slider::before { content: ''; position: absolute; width: 19px; height: 19px; border-radius: 50%; background: #fff; top: 3px; left: 3px; transition: transform .25s; box-shadow: 0 2px 4px rgba(0,0,0,.2); }
+.toggle input:checked + .toggle-slider { background: var(--primary); }
+.toggle input:checked + .toggle-slider::before { transform: translateX(21px); }
+
+/* ── MODAL ── */
+.modal-backdrop {
+  display: none; position: fixed; inset: 0;
+  background: rgba(15,23,42,.55); backdrop-filter: blur(6px);
+  z-index: 500; align-items: center; justify-content: center; padding: 1.5rem;
+}
+.modal-backdrop.open { display: flex; }
+.modal-box {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+  padding: 2rem 2.25rem; width: 100%; max-width: 480px;
+  box-shadow: 0 24px 64px rgba(0,0,0,.15);
+  animation: modalPop .25s cubic-bezier(.34,1.56,.64,1) both;
+  position: relative;
+}
+.modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.75rem; }
+.modal-title { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.2rem; color: var(--text); }
+.modal-close-btn {
+  width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--bg); color: var(--text-muted); cursor: pointer;
+  display: grid; place-items: center; font-size: .9rem; transition: all .15s;
+}
+.modal-close-btn:hover { border-color: var(--high); color: var(--high); }
+.form-group { margin-bottom: 1.15rem; }
+.form-label-c { display: block; font-size: .83rem; font-weight: 600; color: var(--text); margin-bottom: .4rem; }
+.form-input {
+  width: 100%; padding: .7rem 1rem; border: 1.5px solid var(--border); border-radius: 10px;
+  background: var(--bg); color: var(--text); font-size: .875rem;
+  font-family: 'DM Sans', sans-serif; outline: none; transition: border-color .2s;
+}
+.form-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,.1); }
+.form-input::placeholder { color: var(--text-muted); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.modal-footer-btns { display: flex; gap: .75rem; justify-content: flex-end; margin-top: 1.75rem; }
+.btn-cancel {
+  padding: .65rem 1.4rem; border: 1.5px solid var(--border); border-radius: 9px;
+  background: transparent; color: var(--text); font-weight: 600; font-size: .875rem;
+  cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all .15s;
+}
+.btn-cancel:hover { border-color: var(--text-muted); }
+.btn-save {
+  padding: .65rem 1.6rem; border: none; border-radius: 9px;
+  background: var(--primary); color: #fff; font-weight: 700; font-size: .875rem;
+  cursor: pointer; font-family: 'DM Sans', sans-serif;
+  transition: background .2s; box-shadow: 0 4px 12px rgba(37,99,235,.3);
+}
+.btn-save:hover { background: var(--primary-dark); }
+
+/* ── WEIGHT PROGRESS ── */
+.weight-bar { height: 4px; border-radius: 2px; background: var(--border); margin-top: .4rem; overflow: hidden; }
+.weight-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--primary), #6366f1); transition: width .4s ease; }
+
+/* ── TOAST ── */
+.toast-popup {
+  position: fixed; bottom: 2rem; right: 2rem; z-index: 1000;
+  background: #1e293b; color: #f1f5f9; padding: .85rem 1.5rem;
+  border-radius: 12px; font-size: .875rem; font-weight: 500;
+  box-shadow: 0 8px 24px rgba(0,0,0,.2); display: none;
+  animation: slideIn .3s ease both;
+}
+.toast-popup.success { background: var(--safe); }
+.toast-popup.danger  { background: var(--high); }
+
+/* ── CONFIRM MODAL ── */
+.confirm-backdrop {
+  display: none; position: fixed; inset: 0;
+  background: rgba(15,23,42,.6); backdrop-filter: blur(6px);
+  z-index: 600; align-items: center; justify-content: center; padding: 1.5rem;
+}
+.confirm-backdrop.open { display: flex; }
+.confirm-box {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+  padding: 2rem; max-width: 360px; width: 100%;
+  box-shadow: 0 20px 60px rgba(0,0,0,.15);
+  animation: modalPop .2s cubic-bezier(.34,1.56,.64,1) both;
+  text-align: center;
+}
+.confirm-icon { font-size: 2.5rem; color: var(--high); margin-bottom: 1rem; }
+.confirm-title { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.1rem; color: var(--text); margin-bottom: .5rem; }
+.confirm-text { font-size: .875rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 1.5rem; }
+.confirm-btns { display: flex; gap: .75rem; justify-content: center; }
+.btn-confirm-del {
+  padding: .6rem 1.4rem; background: var(--high); color: #fff; border: none;
+  border-radius: 9px; font-weight: 700; font-size: .875rem; cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+}
+.btn-confirm-cancel {
+  padding: .6rem 1.4rem; border: 1.5px solid var(--border); background: transparent;
+  color: var(--text); border-radius: 9px; font-weight: 600; font-size: .875rem;
+  cursor: pointer; font-family: 'DM Sans', sans-serif;
+}
+
+/* ── EMPTY ── */
+.empty-state { text-align: center; padding: 4rem 2rem; color: var(--text-muted); }
+.empty-state i { font-size: 2.5rem; margin-bottom: 1rem; color: var(--border); display: block; }
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes modalPop { from { opacity: 0; transform: scale(.93) translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes slideIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 900px) { .rules-grid { grid-template-columns: 1fr; } }
+@media (max-width: 768px) { .sidebar { display: none; } .admin-stats { grid-template-columns: repeat(2,1fr); } .content { padding: 1.25rem; } }
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- ════════════════ SIDEBAR ════════════════ -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-brand">
+        <div class="brand-icon"><i class="bi bi-shield-fill-check"></i></div>
+        <span class="brand-name">Admin Panel</span>
+      </div>
+      <div class="admin-badge">Admin</div>
+    </div>
+
+    <div class="sidebar-section">Administration</div>
+    <a class="sidebar-link" href="#"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
+    <a class="sidebar-link" href="#"><i class="bi bi-people-fill"></i> Users</a>
+    <a class="sidebar-link active" href="#"><i class="bi bi-shield-exclamation"></i> Fraud Rules</a>
+    <a class="sidebar-link" href="#"><i class="bi bi-file-earmark-bar-graph-fill"></i> Reports</a>
+
+    <div class="sidebar-footer">
+      <div class="user-pill">
+        <div class="user-avatar">AD</div>
+        <div>
+          <div class="user-name">Admin User</div>
+          <div class="user-role">Super Administrator</div>
+        </div>
+        <button class="btn-logout" title="Sign out" onclick="window.location.href='index.html'">
+          <i class="bi bi-box-arrow-right"></i>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ════════════════ MAIN ════════════════ -->
+  <div class="main">
+    <!-- Topbar -->
+    <div class="topbar">
+      <div class="topbar-left">Fraud Detection Rules</div>
+      <div class="topbar-right">
+        <a href="user.html" class="btn-icon" title="User View" style="text-decoration:none;">
+          <i class="bi bi-person-fill"></i>
+        </a>
+        <button class="btn-icon" onclick="toggleTheme()">
+          <i class="bi bi-moon-fill" id="theme-icon"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+      <!-- Header -->
+      <div class="content-header">
+        <div>
+          <h2 class="page-title"><i class="bi bi-scales"></i> Fraud Detection Rules</h2>
+          <p class="page-sub">Configure detection thresholds and risk weights</p>
+        </div>
+        <button class="btn-add-rule" onclick="openAddModal()">
+          <i class="bi bi-plus-lg"></i> Add Rule
+        </button>
+      </div>
+
+      <!-- Stats -->
+      <div class="admin-stats">
+        <div class="stat-card">
+          <div class="stat-icon blue"><i class="bi bi-list-check"></i></div>
+          <div class="stat-info"><div class="s-val" id="stat-total">8</div><div class="s-lbl">Total Rules</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green"><i class="bi bi-toggle-on"></i></div>
+          <div class="stat-info"><div class="s-val" id="stat-enabled">7</div><div class="s-lbl">Active Rules</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon amber"><i class="bi bi-toggle-off"></i></div>
+          <div class="stat-info"><div class="s-val" id="stat-disabled">1</div><div class="s-lbl">Disabled Rules</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon red"><i class="bi bi-speedometer2"></i></div>
+          <div class="stat-info"><div class="s-val" id="stat-avg">23</div><div class="s-lbl">Avg Risk Weight</div></div>
+        </div>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="filter-bar">
+        <div class="search-wrap">
+          <i class="bi bi-search"></i>
+          <input class="search-inp" placeholder="Search rules…" oninput="filterRules(this.value)"/>
+        </div>
+        <select class="filter-select" id="status-filter" onchange="applyFilters()">
+          <option value="">All Status</option>
+          <option value="enabled">Enabled</option>
+          <option value="disabled">Disabled</option>
+        </select>
+        <select class="filter-select" id="weight-filter" onchange="applyFilters()">
+          <option value="">All Weights</option>
+          <option value="high">High (≥30)</option>
+          <option value="med">Medium (15–29)</option>
+          <option value="low">Low (&lt;15)</option>
+        </select>
+      </div>
+
+      <!-- Rules Grid -->
+      <div class="rules-grid" id="rules-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ ADD / EDIT MODAL ════════════════ -->
+<div class="modal-backdrop" id="rule-modal" onclick="handleModalBackdrop(event)">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">Add New Rule</div>
+      <button class="modal-close-btn" onclick="closeModal()"><i class="bi bi-x"></i></button>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label-c">Rule Name <span style="color:var(--high)">*</span></label>
+      <input class="form-input" type="text" id="f-name" placeholder="e.g. Large Transaction Alert"/>
+      <span id="f-name-err" style="font-size:.78rem;color:var(--high);display:none;">Name is required.</span>
+    </div>
+    <div class="form-group">
+      <label class="form-label-c">Description</label>
+      <input class="form-input" type="text" id="f-desc" placeholder="What does this rule detect?"/>
+    </div>
+    <div class="form-row">
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label-c">Threshold</label>
+        <input class="form-input" type="text" id="f-threshold" placeholder="e.g. 100000 or N/A"/>
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label-c">Risk Weight (0–100)</label>
+        <input class="form-input" type="number" id="f-weight" min="0" max="100" placeholder="e.g. 25" oninput="previewBar(this.value)"/>
+      </div>
+    </div>
+    <div class="weight-bar" style="margin-top:.75rem;">
+      <div class="weight-fill" id="weight-bar-fill" style="width:0%"></div>
+    </div>
+    <div style="font-size:.75rem;color:var(--text-muted);margin-top:.3rem;" id="weight-preview">Enter a weight to preview</div>
+
+    <div class="modal-footer-btns">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="saveRule()">Save Rule</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ CONFIRM DELETE ════════════════ -->
+<div class="confirm-backdrop" id="confirm-modal">
+  <div class="confirm-box">
+    <div class="confirm-icon"><i class="bi bi-trash3-fill"></i></div>
+    <div class="confirm-title">Delete this rule?</div>
+    <p class="confirm-text">This action cannot be undone. The rule will be permanently removed from the system.</p>
+    <div class="confirm-btns">
+      <button class="btn-confirm-cancel" onclick="closeConfirm()">Cancel</button>
+      <button class="btn-confirm-del" onclick="confirmDelete()">Delete Rule</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ TOAST ════════════════ -->
+<div class="toast-popup" id="toast"></div>
+
+<script>
+// ── DATA ──
+let rules = [
+  { id:1, name:'Foreign IP Detection',      desc:'Flag transactions from non-Nigerian IP addresses',       threshold:'N/A',    weight:35, enabled:false },
+  { id:2, name:'Large Transaction Alert',   desc:'Flag transactions exceeding threshold amount',           threshold:'100000', weight:25, enabled:true  },
+  { id:3, name:'New Device Detection',      desc:'Alert when transaction from unrecognized device',        threshold:'N/A',    weight:20, enabled:true  },
+  { id:4, name:'Velocity Check',            desc:'Flag multiple transactions within short timeframe',      threshold:'5',      weight:30, enabled:true  },
+  { id:5, name:'Geographic Anomaly',        desc:'Detect transactions from unusual locations',             threshold:'500',    weight:15, enabled:true  },
+  { id:6, name:'Night Transaction Monitor', desc:'Flag transactions between 12AM-5AM',                    threshold:'N/A',    weight:10, enabled:true  },
+  { id:7, name:'New Recipient Alert',       desc:'Alert on first-time transfers to new recipients',        threshold:'N/A',    weight:20, enabled:true  },
+  { id:8, name:'Rapid Transfers',          desc:'Detect unusually rapid back-to-back transfers',          threshold:'3',      weight:25, enabled:true  },
+];
+
+let editingId = null;
+let deletingId = null;
+let searchQuery = '';
+
+// ── THEME ──
+function toggleTheme() {
+  const dark = document.body.toggleAttribute('data-theme');
+  document.getElementById('theme-icon').className = dark ? 'bi bi-sun-fill' : 'bi bi-moon-fill';
+}
+
+// ── STATS ──
+function updateStats() {
+  const enabled = rules.filter(r => r.enabled).length;
+  const avg = rules.length ? Math.round(rules.reduce((s, r) => s + r.weight, 0) / rules.length) : 0;
+  document.getElementById('stat-total').textContent = rules.length;
+  document.getElementById('stat-enabled').textContent = enabled;
+  document.getElementById('stat-disabled').textContent = rules.length - enabled;
+  document.getElementById('stat-avg').textContent = avg;
+}
+
+// ── RENDER ──
+function renderRules(data) {
+  const grid = document.getElementById('rules-grid');
+  if (!data.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><i class="bi bi-shield-slash"></i><p>No rules match your search.</p></div>`;
+    return;
+  }
+  grid.innerHTML = data.map(r => `
+    <div class="rule-card" id="rule-card-${r.id}">
+      <div class="rule-card-top">
+        <div>
+          <div class="rule-name">${r.name}</div>
+          <div class="rule-desc">${r.desc || 'No description provided.'}</div>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" ${r.enabled ? 'checked' : ''} onchange="toggleRule(${r.id})"/>
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      <div class="rule-meta">
+        <div class="meta-field">
+          <label>Threshold</label>
+          <span>${r.threshold}</span>
+        </div>
+        <div class="meta-field">
+          <label>Risk Weight</label>
+          <span>${r.weight}/100</span>
+        </div>
+      </div>
+      <div class="weight-bar"><div class="weight-fill" style="width:${r.weight}%"></div></div>
+      <div class="rule-card-footer" style="margin-top:.75rem;">
+        <button class="btn-edit" onclick="openEditModal(${r.id})">
+          <i class="bi bi-pencil"></i> Edit
+        </button>
+        <button class="btn-del" title="Delete rule" onclick="openConfirmDelete(${r.id})">
+          <i class="bi bi-trash3"></i>
+        </button>
+      </div>
+    </div>`).join('');
+}
+
+function getFilteredRules() {
+  const status = document.getElementById('status-filter').value;
+  const weight = document.getElementById('weight-filter').value;
+  return rules.filter(r => {
+    const matchQ = !searchQuery || r.name.toLowerCase().includes(searchQuery) || r.desc.toLowerCase().includes(searchQuery);
+    const matchS = !status || (status === 'enabled' ? r.enabled : !r.enabled);
+    const matchW = !weight ||
+      (weight === 'high' && r.weight >= 30) ||
+      (weight === 'med'  && r.weight >= 15 && r.weight < 30) ||
+      (weight === 'low'  && r.weight < 15);
+    return matchQ && matchS && matchW;
+  });
+}
+
+function filterRules(q) { searchQuery = q.toLowerCase(); renderRules(getFilteredRules()); }
+function applyFilters() { renderRules(getFilteredRules()); }
+
+// ── TOGGLE ──
+function toggleRule(id) {
+  const r = rules.find(x => x.id === id);
+  if (r) { r.enabled = !r.enabled; updateStats(); showToast(r.enabled ? `✓ "${r.name}" enabled` : `"${r.name}" disabled`, r.enabled ? 'success' : ''); }
+}
+
+// ── ADD MODAL ──
+function openAddModal() {
+  editingId = null;
+  clearModalForm();
+  document.getElementById('modal-title').textContent = 'Add New Rule';
+  document.querySelector('.btn-save').textContent = 'Save Rule';
+  document.getElementById('rule-modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  setTimeout(() => document.getElementById('f-name').focus(), 200);
+}
+
+function openEditModal(id) {
+  const r = rules.find(x => x.id === id);
+  if (!r) return;
+  editingId = id;
+  document.getElementById('f-name').value = r.name;
+  document.getElementById('f-desc').value = r.desc;
+  document.getElementById('f-threshold').value = r.threshold;
+  document.getElementById('f-weight').value = r.weight;
+  previewBar(r.weight);
+  document.getElementById('modal-title').textContent = 'Edit Rule';
+  document.querySelector('.btn-save').textContent = 'Update Rule';
+  document.getElementById('rule-modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('rule-modal').classList.remove('open');
+  document.body.style.overflow = '';
+  clearModalForm();
+}
+
+function handleModalBackdrop(e) {
+  if (e.target === e.currentTarget) closeModal();
+}
+
+function clearModalForm() {
+  ['f-name','f-desc','f-threshold','f-weight'].forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; });
+  previewBar(0);
+  document.getElementById('f-name-err').style.display = 'none';
+  document.getElementById('f-name').style.borderColor = '';
+}
+
+function previewBar(v) {
+  const val = Math.min(100, Math.max(0, parseInt(v) || 0));
+  document.getElementById('weight-bar-fill').style.width = val + '%';
+  document.getElementById('weight-preview').textContent = val > 0 ? `Risk weight: ${val}/100` : 'Enter a weight to preview';
+}
+
+function saveRule() {
+  const name = document.getElementById('f-name').value.trim();
+  if (!name) {
+    document.getElementById('f-name-err').style.display = 'block';
+    document.getElementById('f-name').style.borderColor = '#ef4444';
+    return;
+  }
+  const desc = document.getElementById('f-desc').value.trim();
+  const threshold = document.getElementById('f-threshold').value.trim() || 'N/A';
+  const weight = Math.min(100, Math.max(0, parseInt(document.getElementById('f-weight').value) || 10));
+
+  if (editingId) {
+    const r = rules.find(x => x.id === editingId);
+    if (r) { r.name = name; r.desc = desc; r.threshold = threshold; r.weight = weight; }
+    showToast('✓ Rule updated successfully', 'success');
+  } else {
+    rules.push({ id: Date.now(), name, desc, threshold, weight, enabled: true });
+    showToast('✓ New rule added successfully', 'success');
+  }
+  closeModal();
+  updateStats();
+  renderRules(getFilteredRules());
+}
+
+// ── DELETE ──
+function openConfirmDelete(id) {
+  deletingId = id;
+  document.getElementById('confirm-modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeConfirm() {
+  deletingId = null;
+  document.getElementById('confirm-modal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+function confirmDelete() {
+  const r = rules.find(x => x.id === deletingId);
+  rules = rules.filter(x => x.id !== deletingId);
+  closeConfirm();
+  updateStats();
+  renderRules(getFilteredRules());
+  if (r) showToast(`"${r.name}" deleted`, 'danger');
+}
+
+// ── TOAST ──
+function showToast(msg, type = '') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast-popup' + (type ? ' ' + type : '');
+  t.style.display = 'block';
+  setTimeout(() => { t.style.display = 'none'; }, 3000);
+}
+
+// ── KEYBOARD ──
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeModal(); closeConfirm(); }
+});
+
+// ── INIT ──
+updateStats();
+renderRules(rules);
+</script>
+</body>
+</html>

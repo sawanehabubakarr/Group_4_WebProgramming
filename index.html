@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>FraudShield — Protect Your Mobile Money</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Syne:wght@600;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --primary: #2563eb;
+  --primary-dark: #1d4ed8;
+  --primary-light: #eff6ff;
+  --surface: #ffffff;
+  --bg: #f8fafc;
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --border: #e2e8f0;
+  --radius: 14px;
+  --shadow: 0 1px 3px rgba(0,0,0,.06), 0 8px 24px rgba(0,0,0,.06);
+  --shadow-lg: 0 20px 60px rgba(0,0,0,.12);
+}
+[data-theme="dark"] {
+  --surface: #1e293b;
+  --bg: #0f172a;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border: #334155;
+  --primary-light: #1e3a8a30;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); transition: background .3s, color .3s; overflow-x: hidden; }
+
+/* ── NAVBAR ── */
+.navbar-custom {
+  position: sticky; top: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 2.5rem; height: 68px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+}
+.brand { display: flex; align-items: center; gap: .65rem; text-decoration: none; }
+.brand-icon {
+  width: 38px; height: 38px; border-radius: 11px;
+  background: var(--primary); display: grid; place-items: center;
+  box-shadow: 0 4px 12px rgba(37,99,235,.35);
+}
+.brand-icon i { color: #fff; font-size: 1.05rem; }
+.brand-name { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.2rem; color: var(--text); }
+.nav-right { display: flex; align-items: center; gap: .75rem; }
+.btn-theme {
+  width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid var(--border);
+  background: var(--surface); cursor: pointer; display: grid; place-items: center;
+  color: var(--text-muted); font-size: .95rem; transition: all .2s;
+}
+.btn-theme:hover { border-color: var(--primary); color: var(--primary); }
+.btn-nav-outline {
+  padding: .5rem 1.2rem; border: 1.5px solid var(--border); border-radius: 9px;
+  background: transparent; color: var(--text); font-weight: 600; font-size: .875rem;
+  cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all .2s;
+}
+.btn-nav-outline:hover { border-color: var(--primary); color: var(--primary); }
+.btn-nav-primary {
+  padding: .5rem 1.4rem; border: none; border-radius: 9px;
+  background: var(--primary); color: #fff; font-weight: 700; font-size: .875rem;
+  cursor: pointer; font-family: 'DM Sans', sans-serif; transition: background .2s, transform .15s;
+  box-shadow: 0 4px 12px rgba(37,99,235,.3);
+}
+.btn-nav-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+
+/* ── HERO ── */
+.hero {
+  min-height: calc(100vh - 68px);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 6rem 2rem 4rem;
+  position: relative; overflow: hidden;
+}
+.hero-bg {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 70% 50% at 50% -10%, rgba(37,99,235,.12) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 30% at 80% 80%, rgba(99,102,241,.08) 0%, transparent 50%);
+}
+.hero-badge {
+  display: inline-flex; align-items: center; gap: .5rem;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 999px; padding: .4rem 1.1rem;
+  font-size: .8rem; font-weight: 500; color: var(--text-muted);
+  margin-bottom: 2rem; animation: fadeUp .6s ease both;
+  box-shadow: var(--shadow);
+}
+.hero-badge i { color: var(--primary); }
+.hero h1 {
+  font-family: 'Syne', sans-serif; font-size: clamp(2.6rem, 6vw, 4.2rem);
+  font-weight: 800; line-height: 1.08; color: var(--text);
+  max-width: 720px; animation: fadeUp .6s .1s ease both;
+}
+.hero h1 .accent { color: var(--primary); }
+.hero p {
+  font-size: 1.05rem; color: var(--text-muted); max-width: 520px;
+  margin: 1.6rem auto 2.8rem; line-height: 1.75;
+  animation: fadeUp .6s .2s ease both;
+}
+.hero-ctas { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; animation: fadeUp .6s .3s ease both; }
+.btn-hero-primary {
+  display: inline-flex; align-items: center; gap: .5rem;
+  padding: .85rem 2.2rem; background: var(--primary); color: #fff;
+  border: none; border-radius: 11px; font-weight: 700; font-size: .975rem;
+  cursor: pointer; font-family: 'DM Sans', sans-serif;
+  box-shadow: 0 6px 20px rgba(37,99,235,.35);
+  transition: background .2s, transform .15s, box-shadow .2s;
+}
+.btn-hero-primary:hover { background: var(--primary-dark); transform: translateY(-2px); box-shadow: 0 10px 28px rgba(37,99,235,.4); }
+.btn-hero-outline {
+  display: inline-flex; align-items: center; gap: .5rem;
+  padding: .85rem 2.2rem; background: transparent; color: var(--text);
+  border: 1.5px solid var(--border); border-radius: 11px;
+  font-weight: 600; font-size: .975rem; cursor: pointer;
+  font-family: 'DM Sans', sans-serif; transition: all .2s;
+}
+.btn-hero-outline:hover { border-color: var(--primary); color: var(--primary); }
+
+/* ── STATS ── */
+.stats-section {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+.stat-cell {
+  padding: 2.8rem 1.5rem; text-align: center;
+  border-right: 1px solid var(--border);
+  animation: fadeUp .5s ease both;
+}
+.stat-cell:last-child { border-right: none; }
+.stat-val { font-family: 'Syne', sans-serif; font-size: 2.2rem; font-weight: 800; color: var(--primary); }
+.stat-lbl { font-size: .83rem; color: var(--text-muted); margin-top: .35rem; font-weight: 500; }
+
+/* ── FEATURES ── */
+.features-section { padding: 7rem 2rem; background: var(--bg); }
+.section-label {
+  display: inline-block; font-size: .72rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .1em;
+  color: var(--primary); margin-bottom: .75rem;
+}
+.section-title { font-family: 'Syne', sans-serif; font-size: clamp(1.8rem, 4vw, 2.5rem); font-weight: 800; color: var(--text); max-width: 500px; line-height: 1.2; }
+.features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; margin-top: 3.5rem; }
+.feature-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 2rem;
+  transition: transform .2s, box-shadow .2s;
+  position: relative; overflow: hidden;
+}
+.feature-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--primary), #6366f1); opacity: 0;
+  transition: opacity .2s;
+}
+.feature-card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,0,0,.08); }
+.feature-card:hover::before { opacity: 1; }
+.feature-icon {
+  width: 48px; height: 48px; border-radius: 12px;
+  background: var(--primary-light); display: grid; place-items: center;
+  margin-bottom: 1.25rem;
+}
+.feature-icon i { color: var(--primary); font-size: 1.25rem; }
+.feature-title { font-family: 'Syne', sans-serif; font-size: 1.05rem; font-weight: 700; margin-bottom: .5rem; color: var(--text); }
+.feature-desc { font-size: .875rem; color: var(--text-muted); line-height: 1.65; }
+
+/* ── CTA BANNER ── */
+.cta-section {
+  padding: 6rem 2rem;
+  background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 50%, #4f46e5 100%);
+  text-align: center; position: relative; overflow: hidden;
+}
+.cta-section::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse 60% 80% at 50% 50%, rgba(255,255,255,.06) 0%, transparent 70%);
+}
+.cta-section h2 { font-family: 'Syne', sans-serif; font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 800; color: #fff; margin-bottom: 1rem; position: relative; }
+.cta-section p { color: rgba(255,255,255,.8); font-size: 1rem; max-width: 480px; margin: 0 auto 2.5rem; line-height: 1.7; position: relative; }
+.btn-cta-white {
+  display: inline-flex; align-items: center; gap: .5rem;
+  padding: .85rem 2.2rem; background: #fff; color: var(--primary);
+  border: none; border-radius: 11px; font-weight: 700; font-size: .975rem;
+  cursor: pointer; font-family: 'DM Sans', sans-serif;
+  transition: transform .2s, box-shadow .2s; position: relative;
+}
+.btn-cta-white:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(0,0,0,.2); }
+
+/* ── FOOTER ── */
+footer { border-top: 1px solid var(--border); padding: 2rem 2.5rem; background: var(--surface); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+footer .brand-name { font-size: 1rem; }
+footer p { font-size: .8rem; color: var(--text-muted); }
+
+/* ── MODAL ── */
+.modal-backdrop-custom {
+  display: none; position: fixed; inset: 0;
+  background: rgba(15,23,42,.55); backdrop-filter: blur(6px);
+  z-index: 500; align-items: center; justify-content: center;
+  padding: 1.5rem;
+}
+.modal-backdrop-custom.open { display: flex; }
+.modal-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 20px; padding: 2.5rem;
+  width: 100%; max-width: 440px;
+  box-shadow: var(--shadow-lg);
+  animation: modalPop .25s cubic-bezier(.34,1.56,.64,1) both;
+  position: relative;
+}
+.modal-close {
+  position: absolute; top: 1.25rem; right: 1.25rem;
+  width: 32px; height: 32px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--bg);
+  color: var(--text-muted); cursor: pointer; display: grid; place-items: center;
+  font-size: .9rem; transition: all .15s;
+}
+.modal-close:hover { border-color: var(--primary); color: var(--primary); }
+.modal-icon {
+  width: 56px; height: 56px; border-radius: 16px;
+  background: var(--primary); display: grid; place-items: center;
+  margin: 0 auto 1.5rem;
+  box-shadow: 0 8px 20px rgba(37,99,235,.35);
+}
+.modal-icon i { color: #fff; font-size: 1.5rem; }
+.modal-card h3 { font-family: 'Syne', sans-serif; font-size: 1.6rem; font-weight: 800; text-align: center; color: var(--text); }
+.modal-card .sub { text-align: center; color: var(--text-muted); font-size: .875rem; margin-top: .4rem; margin-bottom: 2rem; }
+.form-group { margin-bottom: 1.15rem; }
+.form-label-c { display: block; font-size: .83rem; font-weight: 600; color: var(--text); margin-bottom: .4rem; }
+.form-input {
+  width: 100%; padding: .72rem 1rem;
+  border: 1.5px solid var(--border); border-radius: 10px;
+  background: var(--bg); color: var(--text);
+  font-size: .9rem; font-family: 'DM Sans', sans-serif;
+  outline: none; transition: border-color .2s, box-shadow .2s;
+}
+.form-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,.12); }
+.form-input::placeholder { color: var(--text-muted); }
+.btn-modal-submit {
+  width: 100%; padding: .82rem; margin-top: .5rem;
+  background: var(--primary); color: #fff; border: none;
+  border-radius: 10px; font-size: .95rem; font-weight: 700;
+  cursor: pointer; font-family: 'DM Sans', sans-serif;
+  transition: background .2s, transform .15s;
+  box-shadow: 0 4px 14px rgba(37,99,235,.3);
+}
+.btn-modal-submit:hover { background: var(--primary-dark); transform: translateY(-1px); }
+.modal-footer-link { text-align: center; font-size: .85rem; color: var(--text-muted); margin-top: 1.25rem; }
+.modal-footer-link a { color: var(--primary); font-weight: 600; cursor: pointer; text-decoration: none; }
+.modal-footer-link a:hover { text-decoration: underline; }
+.input-group-icon { position: relative; }
+.input-group-icon i { position: absolute; right: .9rem; top: 50%; transform: translateY(-50%); color: var(--text-muted); cursor: pointer; font-size: .9rem; }
+.divider { display: flex; align-items: center; gap: 1rem; margin: 1rem 0; color: var(--text-muted); font-size: .78rem; }
+.divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.error-msg { font-size: .78rem; color: #ef4444; margin-top: .3rem; display: none; }
+.error-msg.show { display: block; }
+.success-toast {
+  position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%);
+  background: #10b981; color: #fff; padding: .75rem 1.75rem;
+  border-radius: 999px; font-weight: 600; font-size: .875rem;
+  box-shadow: 0 8px 24px rgba(16,185,129,.35); z-index: 1000;
+  display: none; animation: fadeUp .3s ease both;
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes modalPop { from { opacity: 0; transform: scale(.93) translateY(10px); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 768px) {
+  .navbar-custom { padding: 0 1.25rem; }
+  .stats-section { grid-template-columns: repeat(2, 1fr); }
+  .features-grid { grid-template-columns: 1fr; }
+  .stat-cell { border-right: none; border-bottom: 1px solid var(--border); }
+}
+</style>
+</head>
+<body>
+
+<!-- ════════════════ NAVBAR ════════════════ -->
+<nav class="navbar-custom">
+  <a class="brand" href="#">
+    <div class="brand-icon"><i class="bi bi-shield-fill-check"></i></div>
+    <span class="brand-name">FraudShield</span>
+  </a>
+  <div class="nav-right">
+    <button class="btn-theme" onclick="toggleTheme()" title="Toggle theme">
+      <i class="bi bi-moon-fill" id="theme-icon"></i>
+    </button>
+    <button class="btn-nav-outline" onclick="openModal('login')">Sign In</button>
+    <button class="btn-nav-primary" onclick="openModal('register')">Get Started</button>
+  </div>
+</nav>
+
+<!-- ════════════════ HERO ════════════════ -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-badge"><i class="bi bi-shield-check"></i> Real-time Fraud Detection</div>
+  <h1>Protect Your Mobile Money <span class="accent">Transactions</span></h1>
+  <p>Advanced detection system that monitors transactions in real-time, identifies suspicious patterns, and protects your financial ecosystem.</p>
+  <div class="hero-ctas">
+    <button class="btn-hero-primary" onclick="openModal('register')">
+      Start Protecting Now <i class="bi bi-arrow-right"></i>
+    </button>
+    <button class="btn-hero-outline" onclick="openModal('login')">
+      <i class="bi bi-play-circle"></i> View Demo
+    </button>
+  </div>
+</section>
+
+<!-- ════════════════ STATS ════════════════ -->
+<div class="stats-section">
+  <div class="stat-cell"><div class="stat-val">99.9%</div><div class="stat-lbl">Detection Accuracy</div></div>
+  <div class="stat-cell"><div class="stat-val">&lt;50ms</div><div class="stat-lbl">Response Time</div></div>
+  <div class="stat-cell"><div class="stat-val">10M+</div><div class="stat-lbl">Transactions Protected</div></div>
+  <div class="stat-cell"><div class="stat-val">24/7</div><div class="stat-lbl">Real-time Monitoring</div></div>
+</div>
+
+<!-- ════════════════ FEATURES ════════════════ -->
+<section class="features-section">
+  <div style="max-width:1100px;margin:0 auto;">
+    <div style="text-align:center;margin-bottom:1rem;">
+      <span class="section-label">Why FraudShield</span>
+      <h2 class="section-title" style="margin:0 auto;">Enterprise-grade protection for every transaction</h2>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon"><i class="bi bi-lightning-charge-fill"></i></div>
+        <div class="feature-title">Real-time Detection</div>
+        <div class="feature-desc">Analyse every transaction in under 50ms using multi-layered rule engines and pattern recognition.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><i class="bi bi-geo-alt-fill"></i></div>
+        <div class="feature-title">Geographic Anomaly</div>
+        <div class="feature-desc">Detect transactions originating from suspicious or unusual geographic locations instantly.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><i class="bi bi-phone-fill"></i></div>
+        <div class="feature-title">Device Fingerprinting</div>
+        <div class="feature-desc">Flag activity from unrecognised devices and alert users before funds leave the account.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><i class="bi bi-speedometer2"></i></div>
+        <div class="feature-title">Velocity Checks</div>
+        <div class="feature-desc">Catch rapid-fire transactions that indicate account takeover or automated fraud scripts.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><i class="bi bi-moon-stars-fill"></i></div>
+        <div class="feature-title">Night Transaction Monitor</div>
+        <div class="feature-desc">Flag transfers between 12AM–5AM when genuine users are less likely to be active.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><i class="bi bi-bar-chart-fill"></i></div>
+        <div class="feature-title">Risk Scoring</div>
+        <div class="feature-desc">Every transaction receives a weighted risk score from configurable rule sets, enabling clear triage.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════ CTA ════════════════ -->
+<section class="cta-section">
+  <h2>Start protecting your users today</h2>
+  <p>Join thousands of mobile money operators using FraudShield to secure their financial ecosystem.</p>
+  <button class="btn-cta-white" onclick="openModal('register')">
+    Create Free Account <i class="bi bi-arrow-right"></i>
+  </button>
+</section>
+
+<!-- ════════════════ FOOTER ════════════════ -->
+<footer>
+  <div class="brand">
+    <div class="brand-icon"><i class="bi bi-shield-fill-check"></i></div>
+    <span class="brand-name">FraudShield</span>
+  </div>
+  <p>© 2026 FraudShield. All rights reserved.</p>
+</footer>
+
+<!-- ════════════════ LOGIN MODAL ════════════════ -->
+<div class="modal-backdrop-custom" id="modal-login" onclick="handleBackdropClick(event,'login')">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="login-title">
+    <button class="modal-close" onclick="closeModal('login')"><i class="bi bi-x"></i></button>
+    <div class="modal-icon"><i class="bi bi-shield-fill-check"></i></div>
+    <h3 id="login-title">Welcome back</h3>
+    <p class="sub">Sign in to your FraudGuard account</p>
+
+    <div class="form-group">
+      <label class="form-label-c">Email or Phone Number</label>
+      <input class="form-input" type="text" id="login-email" placeholder="john@example.com" autocomplete="email"/>
+      <span class="error-msg" id="login-email-err">Please enter your email or phone number.</span>
+    </div>
+    <div class="form-group">
+      <label class="form-label-c">Password</label>
+      <div class="input-group-icon">
+        <input class="form-input" type="password" id="login-pass" placeholder="••••••••" autocomplete="current-password"/>
+        <i class="bi bi-eye" onclick="togglePwd('login-pass',this)"></i>
+      </div>
+      <span class="error-msg" id="login-pass-err">Please enter your password.</span>
+    </div>
+
+    <button class="btn-modal-submit" onclick="handleLogin()">Sign In</button>
+
+    <div class="divider">or</div>
+    <div class="modal-footer-link">
+      Don't have an account? <a onclick="switchModal('login','register')">Sign up</a>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ REGISTER MODAL ════════════════ -->
+<div class="modal-backdrop-custom" id="modal-register" onclick="handleBackdropClick(event,'register')">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="register-title">
+    <button class="modal-close" onclick="closeModal('register')"><i class="bi bi-x"></i></button>
+    <div class="modal-icon"><i class="bi bi-shield-fill-check"></i></div>
+    <h3 id="register-title">Create an account</h3>
+    <p class="sub">Start protecting your mobile money today</p>
+
+    <div class="form-group">
+      <label class="form-label-c">Full Name</label>
+      <input class="form-input" type="text" id="reg-name" placeholder="John Doe" autocomplete="name"/>
+      <span class="error-msg" id="reg-name-err">Full name is required.</span>
+    </div>
+    <div class="form-group">
+      <label class="form-label-c">Phone Number</label>
+      <input class="form-input" type="tel" id="reg-phone" placeholder="+23272483549" autocomplete="tel"/>
+      <span class="error-msg" id="reg-phone-err">Phone number is required.</span>
+    </div>
+    <div class="form-group">
+      <label class="form-label-c">Email</label>
+      <input class="form-input" type="email" id="reg-email" placeholder="john@example.com" autocomplete="email"/>
+      <span class="error-msg" id="reg-email-err">Please enter a valid email.</span>
+    </div>
+    <div class="form-group">
+      <label class="form-label-c">Password</label>
+      <div class="input-group-icon">
+        <input class="form-input" type="password" id="reg-pass" placeholder="••••••••" autocomplete="new-password"/>
+        <i class="bi bi-eye" onclick="togglePwd('reg-pass',this)"></i>
+      </div>
+      <span class="error-msg" id="reg-pass-err">Password must be at least 8 characters.</span>
+    </div>
+    <div class="form-group">
+      <label class="form-label-c">Confirm Password</label>
+      <div class="input-group-icon">
+        <input class="form-input" type="password" id="reg-confirm" placeholder="••••••••" autocomplete="new-password"/>
+        <i class="bi bi-eye" onclick="togglePwd('reg-confirm',this)"></i>
+      </div>
+      <span class="error-msg" id="reg-confirm-err">Passwords do not match.</span>
+    </div>
+
+    <button class="btn-modal-submit" onclick="handleRegister()">Create Account</button>
+
+    <div class="divider">or</div>
+    <div class="modal-footer-link">
+      Already have an account? <a onclick="switchModal('register','login')">Sign in</a>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ TOAST ════════════════ -->
+<div class="success-toast" id="toast"></div>
+
+<script>
+// ── Theme ──
+const root = document.documentElement;
+function toggleTheme() {
+  const dark = document.body.toggleAttribute('data-theme');
+  document.getElementById('theme-icon').className = dark ? 'bi bi-sun-fill' : 'bi bi-moon-fill';
+}
+
+// ── Modal ──
+function openModal(name) {
+  document.getElementById('modal-' + name).classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal(name) {
+  document.getElementById('modal-' + name).classList.remove('open');
+  document.body.style.overflow = '';
+  clearErrors();
+}
+function switchModal(from, to) {
+  closeModal(from);
+  setTimeout(() => openModal(to), 120);
+}
+function handleBackdropClick(e, name) {
+  if (e.target === e.currentTarget) closeModal(name);
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    ['login','register'].forEach(m => closeModal(m));
+  }
+});
+
+// ── Password toggle ──
+function togglePwd(id, icon) {
+  const inp = document.getElementById(id);
+  const isPass = inp.type === 'password';
+  inp.type = isPass ? 'text' : 'password';
+  icon.className = isPass ? 'bi bi-eye-slash' : 'bi bi-eye';
+}
+
+// ── Validation helpers ──
+function showErr(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = msg; el.classList.add('show');
+  const input = el.previousElementSibling?.tagName === 'INPUT'
+    ? el.previousElementSibling
+    : el.previousElementSibling?.querySelector('input');
+  if (input) input.style.borderColor = '#ef4444';
+}
+function clearErrors() {
+  document.querySelectorAll('.error-msg').forEach(e => e.classList.remove('show'));
+  document.querySelectorAll('.form-input').forEach(i => i.style.borderColor = '');
+}
+
+// ── Toast ──
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.display = 'block';
+  setTimeout(() => { t.style.display = 'none'; }, 3000);
+}
+
+// ── Login ──
+function handleLogin() {
+  clearErrors();
+  const email = document.getElementById('login-email').value.trim();
+  const pass = document.getElementById('login-pass').value;
+  let valid = true;
+  if (!email) { showErr('login-email-err', 'Please enter your email or phone number.'); valid = false; }
+  if (!pass) { showErr('login-pass-err', 'Please enter your password.'); valid = false; }
+  if (!valid) return;
+  showToast('✓ Signed in successfully! Redirecting…');
+  setTimeout(() => { window.location.href = 'user.html'; }, 1500);
+}
+
+// ── Register ──
+function handleRegister() {
+  clearErrors();
+  const name = document.getElementById('reg-name').value.trim();
+  const phone = document.getElementById('reg-phone').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const pass = document.getElementById('reg-pass').value;
+  const confirm = document.getElementById('reg-confirm').value;
+  let valid = true;
+  if (!name) { showErr('reg-name-err', 'Full name is required.'); valid = false; }
+  if (!phone) { showErr('reg-phone-err', 'Phone number is required.'); valid = false; }
+  if (!email || !email.includes('@')) { showErr('reg-email-err', 'Please enter a valid email.'); valid = false; }
+  if (pass.length < 8) { showErr('reg-pass-err', 'Password must be at least 8 characters.'); valid = false; }
+  if (pass !== confirm) { showErr('reg-confirm-err', 'Passwords do not match.'); valid = false; }
+  if (!valid) return;
+  showToast('✓ Account created! Redirecting…');
+  setTimeout(() => { window.location.href = 'user.html'; }, 1500);
+}
+</script>
+</body>
+</html>
